@@ -253,7 +253,8 @@ function previewReceipt(event) {
     }
 }
 
-function submitTopup() {
+// --- TO'G'RIDAN-TO'G'RI BOTGA XABAR YUBORISH (API orqali) ---
+async function submitTopup() {
     const amount = document.getElementById('topup-amount').value;
     
     if (!amount || amount < 1000) {
@@ -261,20 +262,36 @@ function submitTopup() {
         return;
     }
 
-    if (window.Telegram.WebApp) {
-        const topupData = {
-            action: "topup_request",
-            amount: amount,
-            user_id: document.getElementById("my-unique-id").innerText
-        };
-        
-        tg.sendData(JSON.stringify(topupData));
-        
-        // Xabar chiqarish (tg.sendData WebApp'ni yopadi)
-        setTimeout(() => {
-            tg.close();
-        }, 500);
-    } else {
-        alert("Bu funksiya faqat Telegramda ishlaydi!");
+    // Bot va Admin ma'lumotlari
+    const BOT_TOKEN = "9037702620:AAH1eBsWzBP2qE0Cy_GbOFRlciOBfzmPMqM";
+    const ADMIN_ID = "8519788169"; // Sizning Telegram ID'ingiz
+    const userId = document.getElementById('my-unique-id').innerText;
+
+    // Xabar matni
+    const messageText = `💰 YANGI TO'LOV!\n\nSumma: ${amount} so'm\nFoydalanuvchi ID: ${userId}\nHolat: Tasdiqlash kutilmoqda.`;
+
+    try {
+        // To'g'ridan-to'g'ri Telegram API'siga so'rov yuboramiz
+        const response = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                chat_id: ADMIN_ID,
+                text: messageText
+            })
+        });
+
+        if (response.ok) {
+            alert("✅ To'lov so'rovingiz adminga yuborildi!");
+            if (window.Telegram.WebApp) {
+                tg.close(); // Web App'ni yopish
+            }
+        } else {
+            alert("Xatolik yuz berdi. Qaytadan urinib ko'ring.");
+        }
+    } catch (error) {
+        alert("Internet aloqasida xatolik!");
     }
 }
